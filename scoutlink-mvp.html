@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scoutlink - Tvoj talenat zaslužuje da bude primećen</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f5f5f5; color: #212121; }
+        :root {
+            --primary: #0D47A1;
+            --primary-dark: #0A3A85;
+            --secondary: #1565C0;
+            --accent: #FF6F00;
+            --accent-hover: #E65100;
+            --bg: #F5F5F5;
+            --white: #FFFFFF;
+            --text: #212121;
+            --text-light: #757575;
+            --border: #E0E0E0;
+            --success: #4CAF50;
+            --danger: #F44336;
+        }
+
+        /* ---- NAVBAR ---- */
+        .navbar { background: var(--primary); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .navbar-brand { color: white; font-size: 22px; font-weight: 700; letter-spacing: 1px; cursor: pointer; }
+        .navbar-brand span { color: var(--accent); }
+        .navbar-nav { display: flex; gap: 4px; }
+        .navbar-nav button { background: none; border: none; color: rgba(255,255,255,0.8); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; transition: all 0.2s; }
+        .navbar-nav button:hover, .navbar-nav button.active { background: rgba(255,255,255,0.15); color: white; }
+        .navbar-user { display: flex; align-items: center; gap: 12px; }
+        .navbar-user .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 14px; }
+        .navbar-user .user-name { color: white; font-size: 14px; }
+        .navbar-user .logout-btn { background: rgba(255,255,255,0.15); border: none; color: white; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+        .navbar-user .logout-btn:hover { background: rgba(255,255,255,0.25); }
+
+        /* ---- AUTH PAGES ---- */
+        .auth-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); padding: 20px; }
+        .auth-card { background: white; border-radius: 16px; padding: 40px; width: 100%; max-width: 440px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .auth-logo { text-align: center; font-size: 28px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+        .auth-logo span { color: var(--accent); }
+        .auth-subtitle { text-align: center; color: var(--text-light); margin-bottom: 32px; font-size: 14px; }
+        .auth-tabs { display: flex; margin-bottom: 24px; border-bottom: 2px solid var(--border); }
+        .auth-tab { flex: 1; text-align: center; padding: 12px; cursor: pointer; font-weight: 600; color: var(--text-light); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
+        .auth-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; transition: border-color 0.2s; outline: none; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .btn { padding: 12px 24px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-accent { background: var(--accent); color: white; }
+        .btn-accent:hover { background: var(--accent-hover); }
+        .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-block { width: 100%; justify-content: center; }
+        .btn-sm { padding: 6px 14px; font-size: 13px; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .role-selector { display: flex; gap: 12px; margin-bottom: 20px; }
+        .role-card { flex: 1; border: 2px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .role-card:hover { border-color: var(--secondary); }
+        .role-card.selected { border-color: var(--primary); background: rgba(13,71,161,0.05); }
+        .role-card i { font-size: 28px; color: var(--accent); margin-bottom: 8px; }
+        .role-card h4 { font-size: 14px; color: var(--text); margin-bottom: 4px; }
+        .role-card p { font-size: 12px; color: var(--text-light); }
+        .auth-toggle { text-align: center; margin-top: 20px; font-size: 13px; color: var(--text-light); }
+        .auth-toggle a { color: var(--primary); cursor: pointer; font-weight: 600; text-decoration: none; }
+        .error-msg { color: var(--danger); font-size: 13px; margin-top: 4px; }
+        .success-msg { color: var(--success); font-size: 13px; padding: 8px 12px; background: rgba(76,175,80,0.1); border-radius: 6px; margin-bottom: 12px; }
+
+        /* ---- LAYOUT ---- */
+        .main-content { max-width: 1200px; margin: 0 auto; padding: 24px; }
+        .page-header { margin-bottom: 24px; }
+        .page-header h1 { font-size: 24px; color: var(--primary); margin-bottom: 4px; }
+        .page-header p { color: var(--text-light); font-size: 14px; }
+
+        /* ---- CARDS ---- */
+        .card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden; }
+        .card-body { padding: 20px; }
+
+        /* ---- DASHBOARD ---- */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .stat-card .stat-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px; }
+        .stat-card .stat-value { font-size: 28px; font-weight: 700; color: var(--text); }
+        .stat-card .stat-label { font-size: 13px; color: var(--text-light); margin-top: 2px; }
+
+        /* ---- PLAYER CARDS ---- */
+        .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .player-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; }
+        .player-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+        .player-card-header { background: linear-gradient(135deg, var(--primary), var(--secondary)); padding: 20px; color: white; display: flex; align-items: center; gap: 16px; }
+        .player-avatar { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; border: 2px solid rgba(255,255,255,0.4); }
+        .player-info h3 { font-size: 16px; margin-bottom: 2px; }
+        .player-info p { font-size: 13px; opacity: 0.85; }
+        .player-card-body { padding: 16px; }
+        .player-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+        .tag { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+        .tag-sport { background: rgba(13,71,161,0.1); color: var(--primary); }
+        .tag-position { background: rgba(255,111,0,0.1); color: var(--accent); }
+        .tag-age { background: rgba(76,175,80,0.1); color: var(--success); }
+        .player-stats { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); }
+        .player-stat { text-align: center; }
+        .player-stat .val { font-size: 18px; font-weight: 700; color: var(--text); }
+        .player-stat .lbl { font-size: 11px; color: var(--text-light); }
+        .ai-score { background: var(--accent); color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+
+        /* ---- FILTERS ---- */
+        .filters-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; align-items: center; }
+        .search-input { flex: 1; min-width: 200px; padding: 10px 14px 10px 38px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; background: white; }
+        .search-input:focus { border-color: var(--primary); }
+        .search-wrapper { position: relative; flex: 1; min-width: 200px; }
+        .search-wrapper i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-light); }
+        .filter-select { padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; background: white; cursor: pointer; }
+        .filter-select:focus { border-color: var(--primary); }
+
+        /* ---- PROFILE ---- */
+        .profile-header { background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 12px; padding: 32px; color: white; margin-bottom: 24px; display: flex; align-items: center; gap: 24px; }
+        .profile-avatar { width: 80px; height: 80px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; border: 3px solid rgba(255,255,255,0.4); }
+        .profile-details h2 { font-size: 22px; margin-bottom: 4px; }
+        .profile-details p { opacity: 0.85; font-size: 14px; }
+        .profile-stats-bar { display: flex; gap: 24px; margin-top: 12px; }
+        .profile-stats-bar .pstat { text-align: center; }
+        .profile-stats-bar .pstat .pval { font-size: 20px; font-weight: 700; }
+        .profile-stats-bar .pstat .plbl { font-size: 12px; opacity: 0.8; }
+        .profile-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .video-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
+        .video-thumb { width: 100%; height: 180px; background: linear-gradient(135deg, #1a1a2e, #16213e); display: flex; align-items: center; justify-content: center; color: white; font-size: 40px; position: relative; }
+        .video-thumb .play-btn { width: 60px; height: 60px; border-radius: 50%; background: rgba(255,111,0,0.9); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.2s; }
+        .video-thumb .play-btn:hover { transform: scale(1.1); }
+        .video-info { padding: 12px 16px; }
+        .video-info h4 { font-size: 14px; margin-bottom: 4px; }
+        .video-info p { font-size: 12px; color: var(--text-light); }
+        .video-info .video-meta { display: flex; gap: 12px; margin-top: 6px; font-size: 12px; color: var(--text-light); }
+        .skill-bar { margin-bottom: 10px; }
+        .skill-bar .skill-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+        .skill-bar .skill-track { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+        .skill-bar .skill-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.8s ease; }
+        .sidebar-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 16px; }
+        .sidebar-card h3 { font-size: 15px; color: var(--primary); margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        .contact-info-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+        .contact-info-item i { color: var(--accent); width: 16px; }
+
+        /* ---- MESSAGES ---- */
+        .messages-layout { display: grid; grid-template-columns: 300px 1fr; gap: 0; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); min-height: 500px; }
+        .msg-sidebar { border-right: 1px solid var(--border); }
+        .msg-sidebar-header { padding: 16px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 15px; color: var(--primary); }
+        .msg-contact { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; transition: background 0.2s; border-bottom: 1px solid var(--border); }
+        .msg-contact:hover, .msg-contact.active { background: rgba(13,71,161,0.05); }
+        .msg-contact .mc-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 14px; flex-shrink: 0; }
+        .msg-contact .mc-info { flex: 1; min-width: 0; }
+        .msg-contact .mc-info h4 { font-size: 14px; margin-bottom: 2px; }
+        .msg-contact .mc-info p { font-size: 12px; color: var(--text-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .msg-contact .mc-time { font-size: 11px; color: var(--text-light); }
+        .msg-chat { display: flex; flex-direction: column; }
+        .msg-chat-header { padding: 16px; border-bottom: 1px solid var(--border); font-weight: 600; }
+        .msg-chat-body { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .msg-bubble { max-width: 70%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+        .msg-bubble.sent { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .msg-bubble.received { background: #ECEFF1; color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; }
+        .msg-bubble .msg-time { font-size: 11px; opacity: 0.7; margin-top: 4px; }
+        .msg-input-bar { display: flex; gap: 8px; padding: 16px; border-top: 1px solid var(--border); }
+        .msg-input-bar input { flex: 1; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; outline: none; font-size: 14px; }
+        .msg-input-bar input:focus { border-color: var(--primary); }
+        .msg-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-light); font-size: 14px; }
+
+        /* ---- EDIT PROFILE ---- */
+        .edit-form { max-width: 600px; }
+        .form-row { display: flex; gap: 16px; }
+        .form-row .form-group { flex: 1; }
+
+        /* ---- UPLOAD ---- */
+        .upload-area { border: 2px dashed var(--border); border-radius: 12px; padding: 40px; text-align: center; cursor: pointer; transition: border-color 0.2s; margin-bottom: 20px; }
+        .upload-area:hover { border-color: var(--primary); }
+        .upload-area i { font-size: 40px; color: var(--text-light); margin-bottom: 12px; }
+        .upload-area h3 { font-size: 16px; margin-bottom: 4px; }
+        .upload-area p { font-size: 13px; color: var(--text-light); }
+
+        /* ---- NOTIFICATION DOT ---- */
+        .notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width: 768px) {
+            .profile-header { flex-direction: column; text-align: center; }
+            .profile-grid { grid-template-columns: 1fr; }
+            .messages-layout { grid-template-columns: 1fr; }
+            .msg-sidebar { display: none; }
+            .players-grid { grid-template-columns: 1fr; }
+            .filters-bar { flex-direction: column; }
+            .navbar-nav { display: none; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .form-row { flex-direction: column; }
+        }
+
+        /* ---- MODAL ---- */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 200; }
+        .modal-content { background: white; border-radius: 16px; padding: 32px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .modal-content h2 { font-size: 20px; color: var(--primary); margin-bottom: 16px; }
+
+        /* ---- FOOTER ---- */
+        .footer { background: var(--primary); color: white; text-align: center; padding: 20px; margin-top: 40px; font-size: 13px; opacity: 0.9; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // ========================
+        // LOCAL STORAGE HELPERS
+        // ========================
+        const Storage = {
+            get(key, fallback) {
+                try {
+                    const data = localStorage.getItem("scoutlink_" + key);
+                    return data ? JSON.parse(data) : fallback;
+                } catch { return fallback; }
+            },
+            set(key, value) {
+                try { localStorage.setItem("scoutlink_" + key, JSON.stringify(value)); } catch {}
+            },
+            remove(key) {
+                try { localStorage.removeItem("scoutlink_" + key); } catch {}
+            }
+        };
+
+        // ========================
+        // DEMO DATA
+        // ========================
+        const DEMO_PLAYERS = [
+            { id: 1, name: "Marko Petrović", email: "marko@test.com", age: 16, city: "Niš", sport: "Fudbal", position: "Napadač", role: "sportista", bio: "Mladi fudbaler sa ogromnim potencijalom. Igra za omladinsku ekipu FK Radnički Niš. Specijalizovan za dribling i šut.", videos: 12, views: 847, contacts: 23, aiScore: 8.5, skills: { Dribling: 92, Šut: 78, Brzina: 85, Pas: 70, Tehnika: 88 } },
+            { id: 2, name: "Stefan Jovanović", email: "stefan@test.com", age: 17, city: "Beograd", sport: "Fudbal", position: "Vezni", role: "sportista", bio: "Kreativni vezni igrač koji vodi igru tima. Odličan vid za pas i taktičko razumevanje igre.", videos: 8, views: 534, contacts: 15, aiScore: 7.9, skills: { Dribling: 75, Šut: 65, Brzina: 70, Pas: 91, Tehnika: 82 } },
+            { id: 3, name: "Nikola Đorđević", email: "nikola@test.com", age: 15, city: "Novi Sad", sport: "Košarka", position: "Bek", role: "sportista", bio: "Brzi bek sa izvrsnim šutem za tri poena. Igra za kadetski tim KK Vojvodina.", videos: 6, views: 312, contacts: 9, aiScore: 7.2, skills: { Dribling: 80, Šut: 88, Brzina: 85, Pas: 72, Odbrana: 65 } },
+            { id: 4, name: "Lazar Milić", email: "lazar@test.com", age: 18, city: "Kragujevac", sport: "Fudbal", position: "Golman", role: "sportista", bio: "Pouzdan golman sa odličnim refleksima. Kapiten omladinske ekipe FK Radnički 1923.", videos: 10, views: 623, contacts: 18, aiScore: 8.1, skills: { Refleksi: 90, Pozicioniranje: 85, Distribucija: 72, Komunikacija: 80, "Igra nogom": 68 } },
+            { id: 5, name: "Ana Stanković", email: "ana@test.com", age: 16, city: "Subotica", sport: "Odbojka", position: "Korektor", role: "sportista", bio: "Talentovana odbojkašica sa snažnim udarcem. Osvajačica brojnih nagrada na regionalnim takmičenjima.", videos: 7, views: 289, contacts: 11, aiScore: 7.6, skills: { Udarac: 88, Prijem: 75, Servis: 82, Blok: 70, Tehnika: 79 } },
+            { id: 6, name: "Dušan Nikolić", email: "dusan@test.com", age: 14, city: "Čačak", sport: "Fudbal", position: "Defanzivac", role: "sportista", bio: "Fizički snažan defanzivac za svoje godine. Lider u odbrani omladinskog tima.", videos: 5, views: 198, contacts: 7, aiScore: 6.8, skills: { Dribling: 55, Šut: 45, Brzina: 72, Pas: 68, Odbrana: 88 } },
+        ];
+
+        const DEMO_SCOUTS = [
+            { id: 101, name: "Dejan Kovačević", email: "skaut@test.com", age: 38, city: "Beograd", role: "skaut", organization: "FK Partizan — Omladinska akademija", experience: "12 godina", bio: "Iskusni skaut sa fokusom na mlade talente u fudbalu. Sarađuje sa omladinskim akademijama širom Srbije.", skills: { "Procena talenata": 95, "Mreža kontakata": 88, "Video analiza": 82, "Taktičko znanje": 90 } },
+            { id: 102, name: "Milan Petrović", email: "milan@test.com", age: 45, city: "Novi Sad", role: "skaut", organization: "FK Vojvodina", experience: "18 godina", bio: "Glavni trener omladinskog pogona FK Vojvodina. Specijalizovan za razvoj igrača uzrasta 14-18 godina.", skills: { "Procena talenata": 90, "Mreža kontakata": 92, "Video analiza": 78, "Razvoj igrača": 95 } },
+            { id: 103, name: "Jelena Marković", email: "jelena@test.com", age: 34, city: "Kragujevac", role: "skaut", organization: "Sportska akademija Šumadija", experience: "8 godina", bio: "Koordinatorka za skauting u Sportskoj akademiji Šumadija. Fokusirana na više sportova — fudbal, košarka, odbojka.", skills: { "Procena talenata": 85, "Mreža kontakata": 80, "Video analiza": 88, "Višesportski skauting": 92 } },
+        ];
+
+        // Helper: merge demo players with registered users from localStorage
+        function getAllProfiles(currentUserEmail) {
+            const registeredUsers = Storage.get("users", []);
+            const customProfiles = Storage.get("customProfiles", {});
+
+            // Build list from demo + registered, excluding current user
+            let players = [...DEMO_PLAYERS];
+            let scouts = [...DEMO_SCOUTS];
+
+            registeredUsers.forEach(u => {
+                // Skip if already in demo data
+                if (DEMO_PLAYERS.find(p => p.email === u.email)) return;
+                if (DEMO_SCOUTS.find(s => s.email === u.email)) return;
+
+                const custom = customProfiles[u.email] || {};
+                if (u.role === "sportista") {
+                    players.push({
+                        id: 1000 + players.length,
+                        name: u.name,
+                        email: u.email,
+                        age: u.age || 20,
+                        city: u.city || "Beograd",
+                        sport: u.sport || "Fudbal",
+                        position: custom.position || "Igrač",
+                        role: "sportista",
+                        bio: custom.bio || "Novi korisnik platforme Scoutlink.",
+                        videos: Storage.get("userVideos_" + u.email, Storage.get("userVideos", [])).length,
+                        views: Math.floor(Math.random() * 100),
+                        contacts: Math.floor(Math.random() * 10),
+                        aiScore: custom.aiScore || (Math.random() * 3 + 5).toFixed(1),
+                        skills: custom.skills || { Tehnika: Math.floor(Math.random()*30+50), Brzina: Math.floor(Math.random()*30+50), Snaga: Math.floor(Math.random()*30+50), Taktika: Math.floor(Math.random()*30+50) },
+                    });
+                } else {
+                    scouts.push({
+                        id: 2000 + scouts.length,
+                        name: u.name,
+                        email: u.email,
+                        age: u.age || 30,
+                        city: u.city || "Beograd",
+                        role: "skaut",
+                        organization: custom.organization || "Nezavisni skaut",
+                        experience: custom.experience || "Novi na platformi",
+                        bio: custom.bio || "Novi skaut na platformi Scoutlink.",
+                        skills: { "Procena talenata": 70, "Mreža kontakata": 60, "Video analiza": 65 },
+                    });
+                }
+            });
+
+            return { players, scouts };
+        }
+
+        // Helper: get current user's profile data for dashboard/my profile
+        function getMyProfile(user) {
+            const customProfiles = Storage.get("customProfiles", {});
+            const custom = customProfiles[user.email] || {};
+            // Check if user matches a demo player
+            const demoMatch = DEMO_PLAYERS.find(p => p.email === user.email);
+            if (demoMatch) return { ...demoMatch, ...custom, name: custom.name || demoMatch.name };
+
+            const savedVideos = Storage.get("userVideos", []);
+            return {
+                name: custom.name || user.name,
+                email: user.email,
+                age: custom.age || user.age || 20,
+                city: custom.city || user.city || "Beograd",
+                sport: custom.sport || user.sport || "Fudbal",
+                position: custom.position || "Igrač",
+                role: user.role,
+                bio: custom.bio || "Dobrodošli na moj profil! Koristim Scoutlink da pokažem svoj talenat.",
+                videos: savedVideos.length,
+                views: Math.floor(Math.random() * 200 + 50),
+                contacts: Math.floor(Math.random() * 15),
+                aiScore: custom.aiScore || (Math.random() * 2 + 6).toFixed(1),
+                skills: custom.skills || { Tehnika: 65, Brzina: 70, Snaga: 60, Taktika: 55, Izdržljivost: 68 },
+            };
+        }
+
+        const DEMO_VIDEOS = [
+            { id: 1, title: "Trening — dribling vežbe", duration: "3:24", date: "15.02.2026", views: 234 },
+            { id: 2, title: "Utakmica — najbolji momenti", duration: "5:12", date: "10.02.2026", views: 456 },
+            { id: 3, title: "Šut na gol — kompilacija", duration: "2:48", date: "05.02.2026", views: 157 },
+        ];
+
+        const DEMO_MESSAGES = [
+            { from: "Dejan Kovačević", role: "Skaut", avatar: "DK", messages: [
+                { text: "Zdravo Marko, pogledao sam tvoje video snimke i impresionirani smo tvojim driblingom.", sent: false, time: "10:30" },
+                { text: "Hvala puno! Drago mi je da su vam se dopali.", sent: true, time: "10:45" },
+                { text: "Da li bi bio zainteresovan za probe u našoj akademiji?", sent: false, time: "11:00" },
+                { text: "Naravno! Kada mogu da dođem?", sent: true, time: "11:15" },
+            ]},
+            { from: "Milan Petrović", role: "Trener", avatar: "MP", messages: [
+                { text: "Tvoj AI skor je veoma dobar, nastavi tako!", sent: false, time: "Juče" },
+            ]},
+        ];
+
+        // ========================
+        // APP COMPONENT
+        // ========================
+        function App() {
+            const [currentUser, setCurrentUser] = useState(() => Storage.get("currentUser", null));
+            const [page, setPage] = useState(() => currentUser ? (Storage.get("currentUser", null)?.role === "sportista" ? "dashboard" : "explore") : "login");
+            const [selectedPlayer, setSelectedPlayer] = useState(null);
+
+            const handleLogin = (user) => {
+                setCurrentUser(user);
+                Storage.set("currentUser", user);
+                setPage(user.role === "sportista" ? "dashboard" : "explore");
+            };
+
+            const handleLogout = () => {
+                setCurrentUser(null);
+                Storage.remove("currentUser");
+                setPage("login");
+                setSelectedPlayer(null);
+            };
+
+            const viewPlayer = (player) => {
+                setSelectedPlayer(player);
+                setPage("profile");
+            };
+
+            if (!currentUser) {
+                return <AuthPage onLogin={handleLogin} />;
+            }
+
+            return (
+                <div>
+                    <Navbar user={currentUser} page={page} setPage={setPage} onLogout={handleLogout} />
+                    <div className="main-content">
+                        {page === "dashboard" && <DashboardPage user={currentUser} setPage={setPage} />}
+                        {page === "explore" && <ExplorePage user={currentUser} onViewPlayer={viewPlayer} />}
+                        {page === "profile" && selectedPlayer && <PlayerProfilePage player={selectedPlayer} user={currentUser} />}
+                        {page === "myprofile" && <MyProfilePage user={currentUser} />}
+                        {page === "upload" && <UploadVideoPage user={currentUser} />}
+                        {page === "messages" && <MessagesPage user={currentUser} />}
+                    </div>
+                    <footer className="footer">
+                        &copy; 2026 Scoutlink — Tvoj talenat zaslužuje da bude primećen. | EPOS Projekat | Tim: Bakir Dedeić, Boris Vidović, Haris Jašarević
+                    </footer>
+                </div>
+            );
+        }
+
+        // ========================
+        // AUTH PAGE
+        // ========================
+        function AuthPage({ onLogin }) {
+            const [mode, setMode] = useState("login"); // login | register
+            const [role, setRole] = useState("sportista");
+            const [formData, setFormData] = useState({ name: "", email: "", password: "", city: "", sport: "", age: "" });
+            const [error, setError] = useState("");
+            const [success, setSuccess] = useState("");
+
+            // Get registered users from localStorage
+            const getUsers = () => Storage.get("users", [
+                { name: "Marko Petrović", email: "marko@test.com", password: "demo", role: "sportista", city: "Niš", sport: "Fudbal", age: 16 },
+                { name: "Dejan Kovačević", email: "skaut@test.com", password: "demo", role: "skaut", city: "Beograd", sport: "Fudbal", age: 38 },
+            ]);
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setError("");
+                const users = getUsers();
+
+                if (mode === "login") {
+                    if (!formData.email || !formData.password) {
+                        setError("Molimo popunite sva polja.");
+                        return;
+                    }
+                    // Check registered users
+                    const found = users.find(u => u.email.toLowerCase() === formData.email.toLowerCase());
+                    if (found) {
+                        onLogin({
+                            name: found.name,
+                            email: found.email,
+                            role: found.role,
+                            city: found.city || "Beograd",
+                            sport: found.sport || "Fudbal",
+                            age: found.age || 20,
+                        });
+                    } else {
+                        setError("Korisnik sa ovim e-mailom nije pronađen. Registrujte se prvo.");
+                    }
+                } else {
+                    if (!formData.name || !formData.email || !formData.password) {
+                        setError("Molimo popunite obavezna polja.");
+                        return;
+                    }
+                    // Check if already exists
+                    if (users.find(u => u.email.toLowerCase() === formData.email.toLowerCase())) {
+                        setError("Korisnik sa ovim e-mailom već postoji.");
+                        return;
+                    }
+                    // Save new user
+                    const newUser = {
+                        name: formData.name,
+                        email: formData.email,
+                        password: formData.password,
+                        role: role,
+                        city: formData.city || "Beograd",
+                        sport: formData.sport || "Fudbal",
+                        age: parseInt(formData.age) || 20,
+                    };
+                    users.push(newUser);
+                    Storage.set("users", users);
+                    setSuccess("Uspešna registracija! Sada se možete prijaviti sa svojim e-mailom.");
+                    setMode("login");
+                    setFormData({ ...formData, password: "" });
+                }
+            };
+
+            return (
+                <div className="auth-container">
+                    <div className="auth-card">
+                        <div className="auth-logo">SCOUT<span>LINK</span></div>
+                        <div className="auth-subtitle">Tvoj talenat zaslužuje da bude primećen</div>
+
+                        {success && <div className="success-msg"><i className="fas fa-check-circle"></i> {success}</div>}
+
+                        <div className="auth-tabs">
+                            <div className={`auth-tab ${mode === "login" ? "active" : ""}`} onClick={() => { setMode("login"); setError(""); }}>Prijava</div>
+                            <div className={`auth-tab ${mode === "register" ? "active" : ""}`} onClick={() => { setMode("register"); setError(""); }}>Registracija</div>
+                        </div>
+
+                        <form onSubmit={handleSubmit}>
+                            {mode === "register" && (
+                                <>
+                                    <div className="role-selector">
+                                        <div className={`role-card ${role === "sportista" ? "selected" : ""}`} onClick={() => setRole("sportista")}>
+                                            <i className="fas fa-running"></i>
+                                            <h4>Sportista</h4>
+                                            <p>Prikaži svoj talenat</p>
+                                        </div>
+                                        <div className={`role-card ${role === "skaut" ? "selected" : ""}`} onClick={() => setRole("skaut")}>
+                                            <i className="fas fa-binoculars"></i>
+                                            <h4>Skaut / Trener</h4>
+                                            <p>Pronađi talente</p>
+                                        </div>
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Ime i prezime *</label>
+                                        <input type="text" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} placeholder="Unesite ime i prezime" />
+                                    </div>
+                                </>
+                            )}
+                            <div className="form-group">
+                                <label>E-mail adresa *</label>
+                                <input type="email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} placeholder={mode === "login" ? "marko@test.com ili skaut@test.com" : "Unesite e-mail"} />
+                            </div>
+                            <div className="form-group">
+                                <label>Lozinka *</label>
+                                <input type="password" value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} placeholder="Unesite lozinku" />
+                            </div>
+                            {mode === "register" && role === "sportista" && (
+                                <>
+                                    <div className="form-row">
+                                        <div className="form-group">
+                                            <label>Grad</label>
+                                            <input type="text" value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})} placeholder="Npr. Beograd" />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Sport</label>
+                                            <select value={formData.sport} onChange={e => setFormData({...formData, sport: e.target.value})}>
+                                                <option value="">Izaberite</option>
+                                                <option value="Fudbal">Fudbal</option>
+                                                <option value="Košarka">Košarka</option>
+                                                <option value="Odbojka">Odbojka</option>
+                                                <option value="Rukomet">Rukomet</option>
+                                                <option value="Tenis">Tenis</option>
+                                                <option value="Atletika">Atletika</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Godine</label>
+                                        <input type="number" value={formData.age} onChange={e => setFormData({...formData, age: e.target.value})} placeholder="Npr. 16" min="10" max="25" />
+                                    </div>
+                                </>
+                            )}
+                            {error && <div className="error-msg"><i className="fas fa-exclamation-circle"></i> {error}</div>}
+                            <button type="submit" className="btn btn-accent btn-block" style={{marginTop: 16}}>
+                                <i className={`fas fa-${mode === "login" ? "sign-in-alt" : "user-plus"}`}></i>
+                                {mode === "login" ? "Prijavi se" : "Registruj se"}
+                            </button>
+                        </form>
+
+                        {mode === "login" && (
+                            <div style={{marginTop: 16, padding: 12, background: "rgba(13,71,161,0.05)", borderRadius: 8, fontSize: 12, color: "#555"}}>
+                                <strong>Demo nalozi:</strong><br/>
+                                Sportista: <code>marko@test.com</code> | Skaut: <code>skaut@test.com</code><br/>
+                                (bilo koja lozinka)
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // ========================
+        // NAVBAR
+        // ========================
+        function Navbar({ user, page, setPage, onLogout }) {
+            const navItems = user.role === "sportista"
+                ? [
+                    { key: "dashboard", label: "Početna", icon: "home" },
+                    { key: "myprofile", label: "Moj profil", icon: "user" },
+                    { key: "upload", label: "Postavi video", icon: "cloud-upload-alt" },
+                    { key: "explore", label: "Istraži", icon: "search" },
+                    { key: "messages", label: "Poruke", icon: "envelope" },
+                ]
+                : [
+                    { key: "explore", label: "Pretraga talenata", icon: "search" },
+                    { key: "messages", label: "Poruke", icon: "envelope" },
+                ];
+
+            return (
+                <nav className="navbar">
+                    <div className="navbar-brand" onClick={() => setPage(user.role === "sportista" ? "dashboard" : "explore")}>
+                        SCOUT<span>LINK</span>
+                    </div>
+                    <div className="navbar-nav">
+                        {navItems.map(item => (
+                            <button key={item.key} className={page === item.key ? "active" : ""} onClick={() => setPage(item.key)}>
+                                <i className={`fas fa-${item.icon}`} style={{marginRight: 6}}></i>
+                                {item.label}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="navbar-user">
+                        <div className="user-avatar">{user.name.split(" ").map(n => n[0]).join("")}</div>
+                        <span className="user-name">{user.name}</span>
+                        <button className="logout-btn" onClick={onLogout}>
+                            <i className="fas fa-sign-out-alt"></i> Odjavi se
+                        </button>
+                    </div>
+                </nav>
+            );
+        }
+
+        // ========================
+        // DASHBOARD (Sportista)
+        // ========================
+        function DashboardPage({ user, setPage }) {
+            const myPlayer = getMyProfile(user);
+            const savedVideos = Storage.get("userVideos", []);
+            const isDemo = DEMO_PLAYERS.find(p => p.email === user.email);
+            const allVideos = isDemo ? [...DEMO_VIDEOS, ...savedVideos] : savedVideos;
+            return (
+                <div>
+                    <div className="page-header">
+                        <h1><i className="fas fa-home" style={{marginRight: 8}}></i>Dobrodošao, {user.name.split(" ")[0]}!</h1>
+                        <p>Pregled tvog profila i aktivnosti na platformi</p>
+                    </div>
+                    <div className="stats-grid">
+                        <div className="stat-card">
+                            <div className="stat-icon" style={{background: "rgba(13,71,161,0.1)", color: "var(--primary)"}}><i className="fas fa-video"></i></div>
+                            <div className="stat-value">{myPlayer.videos}</div>
+                            <div className="stat-label">Postavljenih videa</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-icon" style={{background: "rgba(255,111,0,0.1)", color: "var(--accent)"}}><i className="fas fa-eye"></i></div>
+                            <div className="stat-value">{myPlayer.views}</div>
+                            <div className="stat-label">Pregleda profila</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-icon" style={{background: "rgba(76,175,80,0.1)", color: "var(--success)"}}><i className="fas fa-handshake"></i></div>
+                            <div className="stat-value">{myPlayer.contacts}</div>
+                            <div className="stat-label">Kontakti skauta</div>
+                        </div>
+                        <div className="stat-card">
+                            <div className="stat-icon" style={{background: "rgba(255,111,0,0.1)", color: "var(--accent)"}}><i className="fas fa-robot"></i></div>
+                            <div className="stat-value">{myPlayer.aiScore}</div>
+                            <div className="stat-label">AI Skor</div>
+                        </div>
+                    </div>
+
+                    <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:20}}>
+                        <div className="card">
+                            <div className="card-body">
+                                <h3 style={{color:"var(--primary)", marginBottom:16}}>
+                                    <i className="fas fa-chart-line" style={{marginRight:8}}></i>AI Analiza veština
+                                </h3>
+                                {Object.entries(myPlayer.skills).map(([skill, val]) => (
+                                    <div className="skill-bar" key={skill}>
+                                        <div className="skill-label">
+                                            <span>{skill}</span>
+                                            <span style={{fontWeight:600}}>{val}%</span>
+                                        </div>
+                                        <div className="skill-track">
+                                            <div className="skill-fill" style={{width: val + "%"}}></div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <div className="card">
+                            <div className="card-body">
+                                <h3 style={{color:"var(--primary)", marginBottom:16}}>
+                                    <i className="fas fa-bell" style={{marginRight:8}}></i>Poslednje aktivnosti
+                                </h3>
+                                {[
+                                    { icon: "eye", text: `Skaut Dejan K. je pogledao tvoj profil`, time: "Pre 2 sata", color: "#1565C0" },
+                                    { icon: "star", text: `Tvoj AI skor je ažuriran: ${myPlayer.aiScore}`, time: "Pre 1 dan", color: "#FF6F00" },
+                                    { icon: "envelope", text: "Nova poruka od Milana P.", time: "Pre 2 dana", color: "#4CAF50" },
+                                    { icon: "video", text: `Imaš ${allVideos.length} postavljenih videa`, time: "Pre 3 dana", color: "#9C27B0" },
+                                    { icon: "trophy", text: `Tvoj profil je u top 10 za region ${myPlayer.city}`, time: "Pre 5 dana", color: "#FF6F00" },
+                                ].map((a, i) => (
+                                    <div key={i} style={{display:"flex", alignItems:"center", gap:12, padding:"10px 0", borderBottom: i < 4 ? "1px solid #eee" : "none"}}>
+                                        <div style={{width:36, height:36, borderRadius:8, background: a.color + "15", display:"flex", alignItems:"center", justifyContent:"center"}}>
+                                            <i className={`fas fa-${a.icon}`} style={{color: a.color, fontSize: 14}}></i>
+                                        </div>
+                                        <div style={{flex:1}}>
+                                            <div style={{fontSize:13}}>{a.text}</div>
+                                            <div style={{fontSize:11, color:"#999"}}>{a.time}</div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style={{marginTop:20}}>
+                        <h3 style={{color:"var(--primary)", marginBottom:16}}>
+                            <i className="fas fa-video" style={{marginRight:8}}></i>Tvoji video snimci
+                        </h3>
+                        <div style={{display:"grid", gridTemplateColumns:"repeat(3, 1fr)", gap:16}}>
+                            {allVideos.map(v => (
+                                <div className="video-card" key={v.id}>
+                                    <div className="video-thumb">
+                                        <div className="play-btn"><i className="fas fa-play" style={{marginLeft:3}}></i></div>
+                                        <span style={{position:"absolute", bottom:8, right:8, background:"rgba(0,0,0,0.7)", padding:"2px 8px", borderRadius:4, fontSize:12}}>{v.duration}</span>
+                                    </div>
+                                    <div className="video-info">
+                                        <h4>{v.title}</h4>
+                                        <div className="video-meta">
+                                            <span><i className="fas fa-calendar"></i> {v.date}</span>
+                                            <span><i className="fas fa-eye"></i> {v.views}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ========================
+        // EXPLORE PAGE (Search)
+        // ========================
+        function ExplorePage({ user, onViewPlayer }) {
+            const [search, setSearch] = useState("");
+            const [sportFilter, setSportFilter] = useState("");
+            const [ageFilter, setAgeFilter] = useState("");
+            const [viewMode, setViewMode] = useState("sportisti"); // sportisti | skauti
+
+            const { players, scouts } = getAllProfiles(user.email);
+            // Filter out current user from the list
+            const otherPlayers = players.filter(p => p.email !== user.email);
+
+            const filteredPlayers = otherPlayers.filter(p => {
+                if (search && !p.name.toLowerCase().includes(search.toLowerCase()) && !p.city.toLowerCase().includes(search.toLowerCase())) return false;
+                if (sportFilter && p.sport !== sportFilter) return false;
+                if (ageFilter === "13-15" && (p.age < 13 || p.age > 15)) return false;
+                if (ageFilter === "16-18" && (p.age < 16 || p.age > 18)) return false;
+                if (ageFilter === "19-25" && (p.age < 19 || p.age > 25)) return false;
+                return true;
+            });
+
+            const filteredScouts = scouts.filter(s => {
+                if (s.email === user.email) return false;
+                if (search && !s.name.toLowerCase().includes(search.toLowerCase()) && !s.city.toLowerCase().includes(search.toLowerCase())) return false;
+                return true;
+            });
+
+            const filtered = viewMode === "sportisti" ? filteredPlayers : filteredScouts;
+
+            return (
+                <div>
+                    <div className="page-header">
+                        <h1><i className="fas fa-search" style={{marginRight:8}}></i>
+                            {user.role === "skaut" ? "Pretraga talenata" : "Istraži"}
+                        </h1>
+                        <p>{user.role === "skaut" ? "Pronađi talente po sportu, poziciji, gradu ili AI skoru" : "Pronađi sportiste i skaute na platformi"}</p>
+                    </div>
+
+                    {/* Toggle tabs for sportisti */}
+                    {user.role === "sportista" && (
+                        <div style={{display:"flex", gap:4, marginBottom:16, background:"white", borderRadius:8, padding:4, boxShadow:"0 2px 8px rgba(0,0,0,0.06)", width:"fit-content"}}>
+                            <button className="btn btn-sm" style={{background: viewMode === "sportisti" ? "var(--primary)" : "transparent", color: viewMode === "sportisti" ? "white" : "var(--text)", borderRadius:6}} onClick={() => setViewMode("sportisti")}>
+                                <i className="fas fa-running" style={{marginRight:4}}></i> Sportisti ({otherPlayers.length})
+                            </button>
+                            <button className="btn btn-sm" style={{background: viewMode === "skauti" ? "var(--primary)" : "transparent", color: viewMode === "skauti" ? "white" : "var(--text)", borderRadius:6}} onClick={() => setViewMode("skauti")}>
+                                <i className="fas fa-binoculars" style={{marginRight:4}}></i> Skauti i treneri ({scouts.filter(s => s.email !== user.email).length})
+                            </button>
+                        </div>
+                    )}
+
+                    <div className="filters-bar">
+                        <div className="search-wrapper">
+                            <i className="fas fa-search"></i>
+                            <input className="search-input" type="text" placeholder={viewMode === "skauti" ? "Pretraži skaute po imenu ili gradu..." : "Pretraži po imenu ili gradu..."} value={search} onChange={e => setSearch(e.target.value)} />
+                        </div>
+                        {viewMode === "sportisti" && (
+                            <>
+                                <select className="filter-select" value={sportFilter} onChange={e => setSportFilter(e.target.value)}>
+                                    <option value="">Svi sportovi</option>
+                                    <option value="Fudbal">Fudbal</option>
+                                    <option value="Košarka">Košarka</option>
+                                    <option value="Odbojka">Odbojka</option>
+                                </select>
+                                <select className="filter-select" value={ageFilter} onChange={e => setAgeFilter(e.target.value)}>
+                                    <option value="">Sve uzrasne grupe</option>
+                                    <option value="13-15">13-15 god.</option>
+                                    <option value="16-18">16-18 god.</option>
+                                    <option value="19-25">19-25 god.</option>
+                                </select>
+                            </>
+                        )}
+                        <span style={{fontSize:13, color:"var(--text-light)"}}>{filtered.length} rezultata</span>
+                    </div>
+
+                    <div className="players-grid">
+                        {viewMode === "sportisti" ? filtered.map(player => (
+                            <div className="player-card" key={player.id} onClick={() => onViewPlayer(player)}>
+                                <div className="player-card-header">
+                                    <div className="player-avatar">{player.name.split(" ").map(n => n[0]).join("")}</div>
+                                    <div className="player-info">
+                                        <h3>{player.name}</h3>
+                                        <p><i className="fas fa-map-marker-alt" style={{marginRight:4}}></i>{player.city} | {player.age} god.</p>
+                                    </div>
+                                    <span className="ai-score"><i className="fas fa-robot" style={{marginRight:4}}></i>{player.aiScore}</span>
+                                </div>
+                                <div className="player-card-body">
+                                    <div className="player-tags">
+                                        <span className="tag tag-sport"><i className="fas fa-futbol" style={{marginRight:4}}></i>{player.sport}</span>
+                                        <span className="tag tag-position">{player.position}</span>
+                                        <span className="tag tag-age">{player.age} god.</span>
+                                    </div>
+                                    <div className="player-stats">
+                                        <div className="player-stat"><div className="val">{player.videos}</div><div className="lbl">Videa</div></div>
+                                        <div className="player-stat"><div className="val">{player.views}</div><div className="lbl">Pregleda</div></div>
+                                        <div className="player-stat"><div className="val">{player.contacts}</div><div className="lbl">Kontakti</div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        )) : filtered.map(scout => (
+                            <div className="player-card" key={scout.id} onClick={() => onViewPlayer(scout)}>
+                                <div className="player-card-header" style={{background:"linear-gradient(135deg, #1B5E20, #2E7D32)"}}>
+                                    <div className="player-avatar">{scout.name.split(" ").map(n => n[0]).join("")}</div>
+                                    <div className="player-info">
+                                        <h3>{scout.name}</h3>
+                                        <p><i className="fas fa-map-marker-alt" style={{marginRight:4}}></i>{scout.city} | <i className="fas fa-binoculars" style={{marginRight:4}}></i>Skaut</p>
+                                    </div>
+                                </div>
+                                <div className="player-card-body">
+                                    <div className="player-tags">
+                                        <span className="tag" style={{background:"rgba(27,94,32,0.1)", color:"#1B5E20"}}><i className="fas fa-building" style={{marginRight:4}}></i>{scout.organization}</span>
+                                    </div>
+                                    <p style={{fontSize:13, color:"var(--text-light)", margin:"8px 0"}}>{scout.bio}</p>
+                                    <div className="player-stats" style={{borderTop:"1px solid var(--border)", paddingTop:12}}>
+                                        <div className="player-stat"><div className="val" style={{fontSize:14}}>{scout.experience}</div><div className="lbl">Iskustvo</div></div>
+                                        <div className="player-stat"><div className="val" style={{fontSize:14}}>{scout.city}</div><div className="lbl">Lokacija</div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // ========================
+        // PLAYER PROFILE
+        // ========================
+        function PlayerProfilePage({ player, user }) {
+            const [showContact, setShowContact] = useState(false);
+            const [contactSent, setContactSent] = useState(false);
+
+            return (
+                <div>
+                    <div className="profile-header">
+                        <div className="profile-avatar">{player.name.split(" ").map(n => n[0]).join("")}</div>
+                        <div className="profile-details">
+                            <h2>{player.name} <span className="ai-score" style={{fontSize:14}}><i className="fas fa-robot" style={{marginRight:4}}></i>AI Skor: {player.aiScore}</span></h2>
+                            <p><i className="fas fa-map-marker-alt" style={{marginRight:6}}></i>{player.city} | {player.sport} — {player.position} | {player.age} god.</p>
+                            <div className="profile-stats-bar">
+                                <div className="pstat"><div className="pval">{player.videos}</div><div className="plbl">Videa</div></div>
+                                <div className="pstat"><div className="pval">{player.views}</div><div className="plbl">Pregleda</div></div>
+                                <div className="pstat"><div className="pval">{player.contacts}</div><div className="plbl">Kontakti</div></div>
+                            </div>
+                        </div>
+                        {user.role === "skaut" && (
+                            <button className="btn btn-accent" onClick={() => setShowContact(true)} style={{marginLeft:"auto"}}>
+                                <i className="fas fa-envelope"></i> Kontaktiraj
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="profile-grid">
+                        <div>
+                            <h3 style={{color:"var(--primary)", marginBottom:16}}>
+                                <i className="fas fa-video" style={{marginRight:8}}></i>Video snimci
+                            </h3>
+                            {DEMO_VIDEOS.map(v => (
+                                <div className="video-card" key={v.id}>
+                                    <div className="video-thumb">
+                                        <div className="play-btn"><i className="fas fa-play" style={{marginLeft:3}}></i></div>
+                                        <span style={{position:"absolute", bottom:8, right:8, background:"rgba(0,0,0,0.7)", padding:"2px 8px", borderRadius:4, fontSize:12}}>{v.duration}</span>
+                                    </div>
+                                    <div className="video-info">
+                                        <h4>{v.title}</h4>
+                                        <div className="video-meta">
+                                            <span><i className="fas fa-calendar"></i> {v.date}</span>
+                                            <span><i className="fas fa-eye"></i> {v.views} pregleda</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div>
+                            <div className="sidebar-card">
+                                <h3><i className="fas fa-chart-bar" style={{marginRight:6}}></i>AI Analiza veština</h3>
+                                {Object.entries(player.skills).map(([skill, val]) => (
+                                    <div className="skill-bar" key={skill}>
+                                        <div className="skill-label"><span>{skill}</span><span style={{fontWeight:600}}>{val}%</span></div>
+                                        <div className="skill-track"><div className="skill-fill" style={{width: val+"%"}}></div></div>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="sidebar-card">
+                                <h3><i className="fas fa-user" style={{marginRight:6}}></i>O sportisti</h3>
+                                <p style={{fontSize:13, lineHeight:1.6, color:"#555"}}>{player.bio}</p>
+                                <div style={{marginTop:12}}>
+                                    <div className="contact-info-item"><i className="fas fa-map-marker-alt"></i><span>{player.city}, Srbija</span></div>
+                                    <div className="contact-info-item"><i className="fas fa-futbol"></i><span>{player.sport} — {player.position}</span></div>
+                                    <div className="contact-info-item"><i className="fas fa-birthday-cake"></i><span>{player.age} godina</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {showContact && (
+                        <div className="modal-overlay" onClick={() => setShowContact(false)}>
+                            <div className="modal-content" onClick={e => e.stopPropagation()}>
+                                {contactSent ? (
+                                    <div style={{textAlign:"center", padding:20}}>
+                                        <i className="fas fa-check-circle" style={{fontSize:48, color:"var(--success)", marginBottom:16}}></i>
+                                        <h2 style={{color:"var(--success)"}}>Poruka poslata!</h2>
+                                        <p style={{color:"#555", marginTop:8}}>Vaša poruka je uspešno poslata igraču {player.name}.</p>
+                                        <button className="btn btn-primary" style={{marginTop:16}} onClick={() => { setShowContact(false); setContactSent(false); }}>Zatvori</button>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <h2><i className="fas fa-envelope" style={{marginRight:8}}></i>Kontaktiraj {player.name}</h2>
+                                        <div className="form-group">
+                                            <label>Vaša poruka</label>
+                                            <textarea placeholder="Napišite poruku igraču..." rows={4}></textarea>
+                                        </div>
+                                        <div style={{display:"flex", gap:8}}>
+                                            <button className="btn btn-accent" onClick={() => setContactSent(true)}>
+                                                <i className="fas fa-paper-plane"></i> Pošalji
+                                            </button>
+                                            <button className="btn btn-outline" onClick={() => setShowContact(false)}>Otkaži</button>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // ========================
+        // MY PROFILE (Sportista)
+        // ========================
+        function MyProfilePage({ user }) {
+            const [player, setPlayer] = useState(() => getMyProfile(user));
+            const [editing, setEditing] = useState(false);
+            const [saved, setSaved] = useState(false);
+            const [editData, setEditData] = useState({ name: player.name, city: player.city, sport: player.sport, position: player.position, bio: player.bio });
+
+            return (
+                <div>
+                    <div className="page-header">
+                        <h1><i className="fas fa-user" style={{marginRight:8}}></i>Moj profil</h1>
+                        <p>Upravljajte svojim profilom i podacima</p>
+                    </div>
+
+                    <div className="profile-header">
+                        <div className="profile-avatar">{player.name.split(" ").map(n => n[0]).join("")}</div>
+                        <div className="profile-details">
+                            <h2>{player.name}</h2>
+                            <p>{player.city} | {player.sport} — {player.position} | {player.age} god.</p>
+                            <div className="profile-stats-bar">
+                                <div className="pstat"><div className="pval">{player.videos}</div><div className="plbl">Videa</div></div>
+                                <div className="pstat"><div className="pval">{player.views}</div><div className="plbl">Pregleda</div></div>
+                                <div className="pstat"><div className="pval">{player.contacts}</div><div className="plbl">Kontakti</div></div>
+                                <div className="pstat"><div className="pval">{player.aiScore}</div><div className="plbl">AI Skor</div></div>
+                            </div>
+                        </div>
+                        <button className="btn btn-outline" style={{marginLeft:"auto", background:"rgba(255,255,255,0.15)", color:"white", borderColor:"rgba(255,255,255,0.4)"}} onClick={() => setEditing(!editing)}>
+                            <i className={`fas fa-${editing ? "times" : "pen"}`}></i> {editing ? "Otkaži" : "Izmeni profil"}
+                        </button>
+                    </div>
+
+                    {saved && <div className="success-msg" style={{marginBottom:16}}><i className="fas fa-check-circle"></i> Profil je uspešno ažuriran!</div>}
+
+                    {editing ? (
+                        <div className="card" style={{marginBottom:20}}>
+                            <div className="card-body edit-form">
+                                <h3 style={{color:"var(--primary)", marginBottom:16}}>Izmeni podatke</h3>
+                                <div className="form-row">
+                                    <div className="form-group"><label>Ime i prezime</label><input type="text" value={editData.name} onChange={e => setEditData({...editData, name: e.target.value})} /></div>
+                                    <div className="form-group"><label>Grad</label><input type="text" value={editData.city} onChange={e => setEditData({...editData, city: e.target.value})} /></div>
+                                </div>
+                                <div className="form-row">
+                                    <div className="form-group">
+                                        <label>Sport</label>
+                                        <select value={editData.sport} onChange={e => setEditData({...editData, sport: e.target.value})}>
+                                            <option>Fudbal</option><option>Košarka</option><option>Odbojka</option><option>Rukomet</option>
+                                        </select>
+                                    </div>
+                                    <div className="form-group"><label>Pozicija</label><input type="text" value={editData.position} onChange={e => setEditData({...editData, position: e.target.value})} /></div>
+                                </div>
+                                <div className="form-group"><label>Biografija</label><textarea value={editData.bio} onChange={e => setEditData({...editData, bio: e.target.value})} rows={3}></textarea></div>
+                                <button className="btn btn-accent" onClick={() => {
+                                    // Save to localStorage
+                                    const customProfiles = Storage.get("customProfiles", {});
+                                    customProfiles[user.email] = { ...customProfiles[user.email], ...editData };
+                                    Storage.set("customProfiles", customProfiles);
+                                    setPlayer({ ...player, ...editData });
+                                    setEditing(false);
+                                    setSaved(true);
+                                    setTimeout(() => setSaved(false), 3000);
+                                }}>
+                                    <i className="fas fa-save"></i> Sačuvaj izmene
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="card" style={{marginBottom:20}}>
+                            <div className="card-body">
+                                <h3 style={{color:"var(--primary)", marginBottom:12}}>O meni</h3>
+                                <p style={{fontSize:14, lineHeight:1.6, color:"#555"}}>{player.bio}</p>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="card">
+                        <div className="card-body">
+                            <h3 style={{color:"var(--primary)", marginBottom:16}}>
+                                <i className="fas fa-chart-bar" style={{marginRight:8}}></i>AI Analiza mojih veština
+                            </h3>
+                            <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:16}}>
+                                {Object.entries(player.skills).map(([skill, val]) => (
+                                    <div className="skill-bar" key={skill}>
+                                        <div className="skill-label"><span>{skill}</span><span style={{fontWeight:600, color: val >= 85 ? "var(--success)" : val >= 70 ? "var(--accent)" : "var(--text)"}}>{val}%</span></div>
+                                        <div className="skill-track"><div className="skill-fill" style={{width: val+"%"}}></div></div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ========================
+        // UPLOAD VIDEO
+        // ========================
+        function UploadVideoPage({ user }) {
+            const [uploaded, setUploaded] = useState(false);
+            const [uploading, setUploading] = useState(false);
+            const [videoName, setVideoName] = useState("");
+            const [videoCategory, setVideoCategory] = useState("Trening");
+            const [videoDesc, setVideoDesc] = useState("");
+            const [savedVideos, setSavedVideos] = useState(() => Storage.get("userVideos", []));
+
+            const handleUpload = () => {
+                setUploading(true);
+                setTimeout(() => {
+                    setUploading(false);
+                    setUploaded(true);
+                    const now = new Date();
+                    const dateStr = now.getDate().toString().padStart(2,"0") + "." + (now.getMonth()+1).toString().padStart(2,"0") + "." + now.getFullYear();
+                    const newVideo = {
+                        id: Date.now(),
+                        title: videoName || "Novi video — " + videoCategory,
+                        duration: Math.floor(Math.random()*4+1) + ":" + Math.floor(Math.random()*59).toString().padStart(2,"0"),
+                        date: dateStr,
+                        views: 0,
+                        category: videoCategory,
+                        description: videoDesc,
+                    };
+                    const updated = [...savedVideos, newVideo];
+                    setSavedVideos(updated);
+                    Storage.set("userVideos", updated);
+                }, 2000);
+            };
+
+            return (
+                <div>
+                    <div className="page-header">
+                        <h1><i className="fas fa-cloud-upload-alt" style={{marginRight:8}}></i>Postavi video</h1>
+                        <p>Otpremi video snimke sa treninga ili utakmica</p>
+                    </div>
+
+                    {savedVideos.length > 0 && !uploaded && (
+                        <div style={{background:"rgba(13,71,161,0.05)", border:"1px solid rgba(13,71,161,0.15)", borderRadius:8, padding:"10px 16px", marginBottom:16, fontSize:13, color:"var(--primary)"}}>
+                            <i className="fas fa-info-circle" style={{marginRight:6}}></i>
+                            Imate <strong>{savedVideos.length}</strong> sačuvan(ih) video snimaka u lokalnom skladištu pregledača.
+                        </div>
+                    )}
+
+                    {uploaded ? (
+                        <div className="card">
+                            <div className="card-body" style={{textAlign:"center", padding:40}}>
+                                <i className="fas fa-check-circle" style={{fontSize:60, color:"var(--success)", marginBottom:16}}></i>
+                                <h2 style={{color:"var(--success)", marginBottom:8}}>Video je uspešno postavljen!</h2>
+                                <p style={{color:"#555", marginBottom:16}}>AI analiza je u toku. Rezultati će biti dostupni u roku od 24 sata.</p>
+                                <div style={{display:"inline-flex", gap:8}}>
+                                    <button className="btn btn-accent" onClick={() => { setUploaded(false); setVideoName(""); setVideoDesc(""); setVideoCategory("Trening"); }}>
+                                        <i className="fas fa-plus"></i> Postavi još jedan
+                                    </button>
+                                    <button className="btn btn-outline">
+                                        <i className="fas fa-video"></i> Pogledaj moje videe
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="card">
+                            <div className="card-body">
+                                <div className="upload-area" onClick={!uploading ? handleUpload : undefined}>
+                                    {uploading ? (
+                                        <>
+                                            <i className="fas fa-spinner fa-spin" style={{color:"var(--primary)"}}></i>
+                                            <h3 style={{marginTop:12}}>Otpremanje videa...</h3>
+                                            <div style={{width:200, height:6, background:"#eee", borderRadius:3, margin:"12px auto"}}>
+                                                <div style={{width:"70%", height:"100%", background:"var(--accent)", borderRadius:3, transition:"width 1s"}}></div>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <i className="fas fa-cloud-upload-alt"></i>
+                                            <h3>Prevuci video ovde ili klikni za odabir</h3>
+                                            <p>Podržani formati: MP4, AVI, MOV | Maksimalna veličina: 500MB</p>
+                                        </>
+                                    )}
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Naziv videa *</label>
+                                    <input type="text" placeholder="Npr. Trening — dribling vežbe" value={videoName} onChange={e => setVideoName(e.target.value)} />
+                                </div>
+                                <div className="form-row">
+                                    <div className="form-group">
+                                        <label>Kategorija</label>
+                                        <select value={videoCategory} onChange={e => setVideoCategory(e.target.value)}>
+                                            <option>Trening</option>
+                                            <option>Utakmica</option>
+                                            <option>Individualne vežbe</option>
+                                            <option>Highlights</option>
+                                        </select>
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Vidljivost</label>
+                                        <select>
+                                            <option>Javno (svi skauti)</option>
+                                            <option>Privatno (samo po pozivu)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div className="form-group">
+                                    <label>Opis (opciono)</label>
+                                    <textarea placeholder="Opišite sadržaj videa, vežbe, poziciju..." rows={3} value={videoDesc} onChange={e => setVideoDesc(e.target.value)}></textarea>
+                                </div>
+                                <button className="btn btn-accent" onClick={handleUpload} disabled={uploading}>
+                                    <i className="fas fa-upload"></i> Otpremi video
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // ========================
+        // MESSAGES
+        // ========================
+        function MessagesPage({ user }) {
+            const [selectedChat, setSelectedChat] = useState(0);
+            const [newMsg, setNewMsg] = useState("");
+            const [chats, setChats] = useState(() => Storage.get("messages", DEMO_MESSAGES));
+
+            const sendMessage = () => {
+                if (!newMsg.trim()) return;
+                const updated = [...chats];
+                const now = new Date();
+                const timeStr = now.getHours().toString().padStart(2,"0") + ":" + now.getMinutes().toString().padStart(2,"0");
+                updated[selectedChat] = { ...updated[selectedChat], messages: [...updated[selectedChat].messages, { text: newMsg, sent: true, time: timeStr }] };
+                setChats(updated);
+                Storage.set("messages", updated);
+                setNewMsg("");
+            };
+
+            return (
+                <div>
+                    <div className="page-header">
+                        <h1><i className="fas fa-envelope" style={{marginRight:8}}></i>Poruke</h1>
+                        <p>Komunikacija sa {user.role === "sportista" ? "skautima i trenerima" : "sportistima"}</p>
+                    </div>
+                    <div className="messages-layout">
+                        <div className="msg-sidebar">
+                            <div className="msg-sidebar-header">Razgovori</div>
+                            {chats.map((chat, i) => (
+                                <div key={i} className={`msg-contact ${selectedChat === i ? "active" : ""}`} onClick={() => setSelectedChat(i)}>
+                                    <div className="mc-avatar">{chat.avatar}</div>
+                                    <div className="mc-info">
+                                        <h4>{chat.from}</h4>
+                                        <p>{chat.messages[chat.messages.length - 1].text}</p>
+                                    </div>
+                                    <div className="mc-time">{chat.messages[chat.messages.length - 1].time}</div>
+                                </div>
+                            ))}
+                        </div>
+                        <div className="msg-chat">
+                            <div className="msg-chat-header">
+                                <i className="fas fa-user-circle" style={{marginRight:8, color:"var(--primary)"}}></i>
+                                {chats[selectedChat].from} <span style={{fontSize:12, color:"var(--text-light)", marginLeft:8}}>{chats[selectedChat].role}</span>
+                            </div>
+                            <div className="msg-chat-body">
+                                {chats[selectedChat].messages.map((msg, i) => (
+                                    <div key={i} className={`msg-bubble ${msg.sent ? "sent" : "received"}`}>
+                                        {msg.text}
+                                        <div className="msg-time">{msg.time}</div>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="msg-input-bar">
+                                <input type="text" placeholder="Napišite poruku..." value={newMsg} onChange={e => setNewMsg(e.target.value)} onKeyPress={e => e.key === "Enter" && sendMessage()} />
+                                <button className="btn btn-accent btn-sm" onClick={sendMessage}>
+                                    <i className="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // ========================
+        // RENDER
+        // ========================
+        ReactDOM.render(<App />, document.getElementById("root"));
+    </script>
+</body>
+</html>
